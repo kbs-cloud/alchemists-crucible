@@ -76,7 +76,7 @@ export default function App() {
           setLoaderText('CONNECTING TO CENTRAL SSO DIRECTORY...');
           
           cleanupBackgroundCheck = startSSOBackgroundCheck({
-            clientId: 'alchemist',
+            clientId: 'alchemists-crucible',
             onSuccess: async () => {
               try {
                 const uData = await authService.checkSession();
@@ -262,10 +262,10 @@ export default function App() {
     if (isPackaged) {
       const token = Math.random().toString(36).substring(2, 15);
       localStorage.setItem('alchemist_auth_pending_token', token);
-      redirectToSSO('alchemist', `source=electron&token=${token}`);
+      redirectToSSO('alchemists-crucible', `source=electron&token=${token}`);
       setIsGooglePolling(true);
     } else {
-      redirectToSSO('alchemist');
+      redirectToSSO('alchemists-crucible');
     }
   };
 
