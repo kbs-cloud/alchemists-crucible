@@ -17,7 +17,7 @@ db.serialize(() => {
   const appId = 'alchemists-crucible';
   const isProd = process.env.DEPLOY_ENV === 'production';
   const devUrl = 'http://localhost:28004';
-  const prodUrl = 'https://alchemists-crucible.kbs-cloud.com';
+  const prodUrl = 'https://alchemy.kbs-cloud.com';
 
   db.get('SELECT id, prod_url FROM apps WHERE id = ?', [appId], (err, row) => {
     if (err) {
