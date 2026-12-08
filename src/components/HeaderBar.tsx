@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { KBSAccountMenu } from '../shared/auth/KBSAccountMenu';
 import { 
   Flame, 
   User, 
@@ -89,14 +90,25 @@ export function HeaderBar({
           {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
         </button>
 
-        <div className="header-user-section">
-          <User className="header-user-icon" />
-          <span className="header-user-name">{user.displayName || user.email.split('@')[0]}</span>
-        </div>
+        {playOnline ? (
+          <KBSAccountMenu
+            clientId="alchemist"
+            user={user}
+            onLocalLogout={handleLogout}
+            themeColor="#f59e0b"
+          />
+        ) : (
+          <>
+            <div className="header-user-section">
+              <User className="header-user-icon" />
+              <span className="header-user-name">{user.displayName || user.email.split('@')[0]}</span>
+            </div>
 
-        <button onClick={handleLogout} className="header-btn-disconnect">
-          <LogOut className="h-4 w-4" /> DISCONNECT
-        </button>
+            <button onClick={handleLogout} className="header-btn-disconnect">
+              <LogOut className="h-4 w-4" /> DISCONNECT
+            </button>
+          </>
+        )}
       </div>
 
       {/* Mobile Hamburger Drawer Toggle */}
@@ -160,22 +172,40 @@ export function HeaderBar({
               {muted ? <span style={{ color: 'var(--accent-magenta)' }}>MUTED</span> : <span style={{ color: '#10b981' }}>ACTIVE</span>}
             </button>
           </div>
-          <div className="mobile-drawer-row">
-            <span>SCIENTIST:</span>
-            <span style={{ color: 'var(--accent-gold)', fontWeight: 'bold' }}>{user.displayName || user.email.split('@')[0]}</span>
-          </div>
-          <div className="mobile-drawer-row">
-            <span>DISCONNECT LOG:</span>
-            <button 
-              onClick={() => {
-                handleLogout();
-                setMobileMenuOpen(false);
-              }} 
-              className="header-btn-disconnect"
-            >
-              <LogOut className="h-4 w-4" /> DISCONNECT
-            </button>
-          </div>
+          {playOnline ? (
+            <div className="mobile-drawer-row">
+              <span>ACCOUNT:</span>
+              <KBSAccountMenu
+                clientId="alchemist"
+                user={user}
+                onLocalLogout={() => {
+                  handleLogout();
+                  setMobileMenuOpen(false);
+                }}
+                themeColor="#f59e0b"
+                compact
+              />
+            </div>
+          ) : (
+            <>
+              <div className="mobile-drawer-row">
+                <span>SCIENTIST:</span>
+                <span style={{ color: 'var(--accent-gold)', fontWeight: 'bold' }}>{user.displayName || user.email.split('@')[0]}</span>
+              </div>
+              <div className="mobile-drawer-row">
+                <span>DISCONNECT LOG:</span>
+                <button 
+                  onClick={() => {
+                    handleLogout();
+                    setMobileMenuOpen(false);
+                  }} 
+                  className="header-btn-disconnect"
+                >
+                  <LogOut className="h-4 w-4" /> DISCONNECT
+                </button>
+              </div>
+            </>
+          )}
         </div>
       )}
     </header>

@@ -1,3 +1,4 @@
+import { markLocalSignOut } from '../shared/auth/sso-helper';
 import { apiFetch } from './api';
 
 export class OnlineAuthService {
@@ -36,6 +37,7 @@ export class OnlineAuthService {
     } catch (e) {
       console.error('Failed to logout:', e);
     }
+    markLocalSignOut('alchemist');
   }
 
   public async pollAuth(token: string): Promise<any> {

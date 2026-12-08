@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { GameState } from './game/gameState';
 import { authService, gameService } from './services';
-import { startSSOBackgroundCheck, redirectToSSO } from './shared/auth/sso-helper';
+import { startSSOBackgroundCheck, redirectToSSO, markLocalSignOut } from './shared/auth/sso-helper';
 
 // Subcomponents
 import { AuthScreen } from './components/AuthScreen';
@@ -76,7 +76,7 @@ export default function App() {
           setLoaderText('CONNECTING TO CENTRAL SSO DIRECTORY...');
           
           cleanupBackgroundCheck = startSSOBackgroundCheck({
-            clientId: 'alchemists-crucible',
+            clientId: 'alchemist',
             onSuccess: async () => {
               try {
                 const uData = await authService.checkSession();
@@ -232,26 +232,11 @@ export default function App() {
 
   const handleLogout = async () => {
     await authService.logoutUser();
+    markLocalSignOut('alchemist');
     setUser(null);
     setCurrentGameId(null);
     setCurrentGame(null);
     localStorage.removeItem('alchemist_session_id');
-
-    const isPackaged = typeof window !== 'undefined' && 
-                       (window.location.protocol === 'file:' || 
-                        navigator.userAgent.toLowerCase().includes('electron'));
-    if (!isPackaged && playOnline) {
-      const getAuthUrl = () => {
-        if (import.meta.env.VITE_AUTH_SERVER_URL) {
-          return import.meta.env.VITE_AUTH_SERVER_URL;
-        }
-        if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-          return 'http://localhost:28001';
-        }
-        return `${window.location.protocol}//auth.kbs-cloud.com`;
-      };
-      window.location.href = `${getAuthUrl()}/api/auth/logout?redirect_uri=${encodeURIComponent(window.location.origin)}`;
-    }
   };
  
   const redirectToAuth = () => {
@@ -262,10 +247,10 @@ export default function App() {
     if (isPackaged) {
       const token = Math.random().toString(36).substring(2, 15);
       localStorage.setItem('alchemist_auth_pending_token', token);
-      redirectToSSO('alchemists-crucible', `source=electron&token=${token}`);
+      redirectToSSO('alchemist', `source=electron&token=${token}`);
       setIsGooglePolling(true);
     } else {
-      redirectToSSO('alchemists-crucible');
+      redirectToSSO('alchemist');
     }
   };
 
